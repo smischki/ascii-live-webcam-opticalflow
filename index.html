@@ -174,7 +174,7 @@ pre {      /*shows text exactly as typed, browser doesnt tidy it up*/
       addEventListener("resize", fitText); //whenever event the window is resized run fitText again
       draw();
     } catch (err) {
-      out.textContent = "Couldn't open the camera :((";
+      out.textContent = "Error: " + err.message;
     }
   }
 
