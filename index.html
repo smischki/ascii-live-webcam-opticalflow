@@ -170,6 +170,7 @@
       requestAnimationFrame(draw);
     }
 
+<<<<<<< HEAD
     //start camera
     async function start() {
       try {
@@ -181,10 +182,31 @@
       } catch (err) {
         out.textContent = "Error: " + err.message;
       }
+=======
+  out.textContent = text;  
+  prevBrightness = brightness;
+  requestAnimationFrame(draw);
+}
+
+  //start camera
+  async function start() {
+    try {
+      video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true}); //asks for camera 
+      await video.play();
+      resize();
+      addEventListener("resize", fitText); //whenever event the window is resized run fitText again
+      draw();
+    } catch (err) {
+      out.textContent = "Error: " + err.message;
+>>>>>>> fe1243ea8646e45737f2221ce4a08b9d56a31bf4
     }
 
     start();
   </script>
 </body>
+<<<<<<< HEAD
 
 </html>
+=======
+</html>
+>>>>>>> fe1243ea8646e45737f2221ce4a08b9d56a31bf4
