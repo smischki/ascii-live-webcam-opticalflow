@@ -37,11 +37,10 @@
     const sobel_x = [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]];
     const sobel_y = [[-1, -2, -1], [0, 0, 0], [1, 2, 1]];
     const avg_kernel = [[1 / 12, 1 / 6, 1 / 12], [1 / 6, 0, 1 / 6], [1 / 12, 1 / 6, 1 / 12]];
-    const alpha = 0.5;
+    const alpha = 0.1;
     const ITERATIONS = 100;
-    const MAX_SPEED = 3;
-    const MIN_SPEED = 0.2;
-    //const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/*tfjrxnuvczmwqpdbkhaoXYUJCLQ0OZ#MW&8%B@$";   // chars from dark to bright
+    const MIN_SPEED = 0.6;
+    const NOISE = 0.02;  
     const ARROWS = "→↘↓↙←↖↑↗"; //starting from 0 degrees, clockwise
 
 
@@ -81,7 +80,7 @@
       ctx.drawImage(video, 0, 0, COLS, rows);
       const pixels = ctx.getImageData(0, 0, COLS, rows).data; //read color val of every pixel
 
-      // brightness of every pixel 
+      // brightness of every pixel
       const brightness = [];
       for (let i = 0; i < pixels.length; i += 4) {
         brightness.push((0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]) / 255);
@@ -112,15 +111,18 @@
               gy += b * sobel_y[dy + 1][dx + 1];
             }
           }
-          Ix[i] = gx;   //sobel is 8x too big -> /8 gives change per pixel
-          Iy[i] = gy;
-          It[i] = brightness[i] - prevBrightness[i];
+          Ix[i] = gx / 8;   //sobel is 8x too big -> /8 gives change per pixel
+          Iy[i] = gy / 8;
+
+          let change = brightness[i] - prevBrightness[i];
+          if (Math.abs(change) < NOISE) change = 0;   
+          It[i] = change;
         }
       }
 
-      // Horn-Schunck
-      let u = new Array(N).fill(0);
-      let v = new Array(N).fill(0);
+      // Horn-Schunck (Gauss-Seidel: writes straight into u and v)
+      const u = new Array(N).fill(0);
+      const v = new Array(N).fill(0);
 
       for (let iter = 0; iter < ITERATIONS; iter++) {
 
@@ -155,8 +157,6 @@
             continue;
           }
 
-          const t = Math.min(speed / MAX_SPEED, 1);              //0 = slow, 1 = fast
-          //const c = RAMP[Math.floor(t * (RAMP.length - 1))];
           let angle = Math.atan2(v[i], u[i]) * 180 / Math.PI;   //direction of motion, -180 to 180
           if (angle < 0) angle += 360;                          //0 to 360
           const c = ARROWS[Math.round(angle / 45) % 8];
@@ -170,43 +170,22 @@
       requestAnimationFrame(draw);
     }
 
-<<<<<<< HEAD
     //start camera
     async function start() {
       try {
-        video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true }); //asks for camera 
+        video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true }); //asks for camera
         await video.play();
         resize();
-        addEventListener("resize", fitText); //whenever event the window is resized run fitText again
+        addEventListener("resize", fitText); //whenever the window is resized run fitText again
         draw();
       } catch (err) {
         out.textContent = "Error: " + err.message;
+        console.error(err);
       }
-=======
-  out.textContent = text;  
-  prevBrightness = brightness;
-  requestAnimationFrame(draw);
-}
-
-  //start camera
-  async function start() {
-    try {
-      video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true}); //asks for camera 
-      await video.play();
-      resize();
-      addEventListener("resize", fitText); //whenever event the window is resized run fitText again
-      draw();
-    } catch (err) {
-      out.textContent = "Error: " + err.message;
->>>>>>> fe1243ea8646e45737f2221ce4a08b9d56a31bf4
     }
 
     start();
   </script>
 </body>
-<<<<<<< HEAD
 
 </html>
-=======
-</html>
->>>>>>> fe1243ea8646e45737f2221ce4a08b9d56a31bf4
